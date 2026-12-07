@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mile Zero | Atish Raj</title><meta name="description" content="An interactive driving portfolio prototype by Atish Raj."><link rel="stylesheet" href="./style.css"></head><body>
+<main id="game"><div id="world" aria-hidden="true"></div><div class="shade"></div>
+<div id="cockpit" hidden aria-hidden="true">
+ <svg class="dash" viewBox="0 0 1000 180" preserveAspectRatio="none">
+  <path fill="#ed8c21" d="M77 101 L247 63 422 46 H578 L753 63 923 101 1000 180 H0Z"/>
+  <path fill="#ffab40" d="M247 63 L422 46 H578 L753 63 665 64 565 52 H435 L335 64Z"/>
+  <path fill="#aa5d19" d="M247 63 L335 64 294 70 120 99 77 101ZM753 63 L665 64 706 70 880 99 923 101Z"/>
+  <path fill="#314550" d="M0 88 Q136 123 282 113 Q361 111 415 84 Q449 67 503 68 Q554 68 597 86 Q651 111 720 113 Q858 123 1000 88 V180 H0Z"/>
+  <path fill="#132630" d="M0 108 Q143 141 300 130 Q393 130 427 101 Q458 84 503 84 Q548 84 587 104 Q624 129 701 131 Q861 141 1000 108 V180 H0Z"/>
+  <path fill="none" stroke="#61757b" stroke-width="2" d="M0 110 Q157 148 339 134 M662 134 Q852 148 1000 110"/>
+  <path fill="none" stroke="#62777c" stroke-width="3" stroke-linecap="round" d="M323 144h69 M327 152h61 M612 144h69 M616 152h61"/>
+ </svg>
+ <svg id="wheel" viewBox="0 0 180 167">
+  <ellipse cx="90" cy="89" rx="66" ry="61" fill="none" stroke="#18262c" stroke-width="21"/>
+  <ellipse cx="90" cy="88" rx="67" ry="62" fill="none" stroke="#435058" stroke-width="5"/>
+  <path fill="#3a4a53" d="M22 81H158V95L113 100 98 146H82L67 100 22 95Z"/>
+  <rect x="69" y="77" width="42" height="28" rx="8" fill="#14252d"/>
+  <path fill="#ffac82" d="M90 82l8 8-8 8-8-8z"/>
+  <path stroke="#ffac82" stroke-width="4" stroke-linecap="round" d="M90 23v8"/>
+ </svg>
+</div>
+<header><div class="brand"><span class="logo">◩</span><div>MILE ZERO<small>ATISH RAJ / PORTFOLIO</small></div></div><div class="header-actions"><span class="cash-hud"><small>GAME CASH</small><b id="game-cash">$1,000,000</b></span><button id="camera" hidden type="button" title="Switch camera (C)">Camera: Cockpit</button><button id="sound" type="button" aria-pressed="true" title="Mute game sound (M)">Sound on</button><button id="quick">Quick view</button></div></header>
+<section id="welcome"><p class="eyebrow">FREE ROAM <span></span> CITY EDITION</p><h1>Take the<br><em>scenic route.</em></h1><p>Explore Market Street, Cedarwood Forest, and the shore of Fernwater Lake.</p><div class="start-options"><button class="primary" id="drive">Start exploring</button><button id="start-reserve">Start at Fernwater Lake</button><button id="start-airfield">Start at Airfield</button><button id="start-park">Start at Juniper Park</button><button id="start-burger">Start at Burger Shop</button><button id="start-cloth">Start at Clothing Shop</button><button id="start-blaster">Start at Gun Shop</button></div><p class="keys">WASD / ARROWS TO MOVE · F TO INTERACT</p></section>
+<aside class="route"><div class="route-head"><span>CITY MAP</span><b id="progress">0 / 3 explored</b></div><button id="expand-city-map" class="map-hit" type="button" aria-label="Expand city map (G)" aria-haspopup="dialog" aria-controls="city-map-dialog"><svg id="route-map" viewBox="-115 -84 264 163" aria-hidden="true" focusable="false"></svg><span class="map-expand-hint">Enlarge map <kbd>G</kbd></span></button><div id="location">West Quarter</div><div id="stops"></div></aside>
+<div id="hud" hidden><div class="speed" id="speedometer" hidden><b id="speed">00</b><span>KM/H</span></div><div class="speed" id="flight-readout" hidden><b id="altitude">00</b><span>M ALT · <em id="pad-distance">ON PAD</em></span></div><div id="character-badge"><strong>Driver</strong><span id="character-mode">ON FOOT</span></div><button id="reset" aria-label="Reset car">Reset</button><div id="near" hidden></div></div>
+<div id="car-prompt" hidden><span id="car-hint" role="status"></span><button id="practice-store" type="button" hidden>Practice lane</button><button id="leave-store" type="button" hidden>Leave shop</button><button id="cast-off" type="button" hidden>Cast off [W]</button><button id="car-action" type="button" disabled>Enter car [F]</button></div>
+<div id="flight-controls" hidden aria-label="Helicopter altitude controls"><button type="button" data-key="ascend">Ascend <small>Space</small></button><button type="button" data-key="descend">Descend <small>Shift</small></button><button type="button" id="land-assist">Land assist <small>L</small></button></div>
+<div id="touch" hidden aria-label="Movement controls"><div><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div><div><button data-key="ArrowDown" aria-label="Brake or reverse">▼</button><button data-key="ArrowUp" aria-label="Accelerate">▲</button></div></div>
+<p id="fallback" hidden role="status">3D couldn’t start here. Quick view is still available.</p>
+<dialog id="panel"><div class="panel-top"><span class="eyebrow">ATISH RAJ / ROUTE GUIDE</span><button id="close" aria-label="Close guide">✕</button></div><nav id="tabs" aria-label="Portfolio sections"></nav><article id="details"></article><a class="sound-credits" href="./audio/credits.html" target="_blank" rel="noopener">Sound credits</a></dialog>
+<dialog id="wardrobe" aria-labelledby="wardrobe-title">
+ <div class="wardrobe-head">
+  <div><p class="eyebrow">MARKET STREET · FITTING ROOM</p><h2 id="wardrobe-title">Threadline</h2></div>
+  <div class="wardrobe-head-right"><span class="cash-hud"><small>GAME CASH</small><b id="fitting-cash">$1,000,000</b></span><button id="wardrobe-close" type="button" aria-label="Close clothing shop">✕</button></div>
+ </div>
+ <div class="wardrobe-body">
+  <div class="wardrobe-stock"><h3>Outfits</h3><p class="fitting-help">Choose an outfit to preview, buy, or wear.</p><div id="outfit-list" aria-label="Browse outfits"></div></div>
+  <div class="wardrobe-preview">
+   <div class="outfit-stage"><div id="outfit-view"></div><button id="outfit-rotate" type="button">Rotate preview</button></div>
+   <div class="outfit-details"><h3 id="outfit-name"></h3><p id="outfit-description"></p>
+    <div class="outfit-pay"><b id="outfit-price"></b><button id="outfit-purchase" class="primary" type="button">Buy &amp; wear</button></div>
+    <p id="outfit-status" role="status" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+</dialog>
+<dialog id="blaster-shop" aria-labelledby="blaster-title">
+ <div class="wardrobe-head">
+  <div><p class="eyebrow">MARKET STREET · GUN SHOP</p><h2 id="blaster-title">Flux Blasters</h2></div>
+  <div class="wardrobe-head-right"><span class="cash-hud"><small>GAME CASH</small><b id="blaster-cash"></b></span><button type="button" id="close-blaster-shop" aria-label="Close blaster catalogue">✕</button></div>
+ </div>
+ <p class="blaster-note">Buy with game cash. Equip any blaster you own, then try it on the practice lane.</p>
+ <div id="blaster-list" aria-label="Blaster collection"></div>
+ <div class="flux-gear"><b id="flux-equipped">No blaster equipped</b><button id="stow-blaster" type="button" hidden>Stow</button><button id="open-flux-range" class="primary" type="button" disabled>Practice lane</button></div>
+ <p id="blaster-status" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="flux-range" aria-labelledby="range-title">
+ <div class="wardrobe-head"><div><p class="eyebrow">FLUX BLASTERS · PRACTICE LANE</p><h2 id="range-title">Lightboard Challenge</h2></div><button id="close-flux-range" type="button" aria-label="Close practice lane">✕</button></div>
+ <div class="flux-range-hud"><b id="range-equipped"></b><span>Score <b id="range-score">0</b></span><span>Pulses left <b id="range-left">9</b></span></div>
+ <div class="flux-lane"><div class="flux-panels" aria-label="Lightboard targets"><button type="button" data-board="1">1</button><button type="button" data-board="2">2</button><button type="button" data-board="3">3</button><button type="button" data-board="4">4</button></div>
+ <div id="range-pulse" aria-hidden="true"></div><div class="flux-prop" aria-hidden="true"><i></i></div></div>
+ <div class="flux-gear"><p id="range-status" role="status" aria-live="polite"></p><button id="range-again" class="primary" type="button" hidden>Play again</button></div>
+</dialog>
+<dialog id="city-map-dialog" aria-labelledby="city-map-title">
+ <div class="city-map-head">
+  <div><p class="eyebrow">MILE ZERO · FREE ROAM</p><h2 id="city-map-title">City map</h2></div>
+  <button type="button" id="close-city-map" aria-label="Close city map">✕</button>
+ </div>
+ <svg id="city-map-full" viewBox="-115 -84 264 163" role="img" aria-label="Detailed Mile Zero map with the city, forest, lake, and your current position"></svg>
+ <ul id="city-map-legend" aria-label="Map legend"><li><b class="map-you">●</b>You are here</li></ul>
+ <p class="city-map-note">Press <kbd>G</kbd> or <kbd>Esc</kbd> to return to the game.</p>
+</dialog>
+</main><script type="module" src="./game.js"></script></body></html>
